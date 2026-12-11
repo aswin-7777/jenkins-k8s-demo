@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -8,6 +7,14 @@ pipeline {
     }
 
     stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code from GitHub'
+                checkout scm
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
                 bat '''
@@ -25,8 +32,10 @@ pipeline {
                 )]) {
                     bat '''
                         echo %DOCKER_TOKEN% | docker login -u %DOCKER_USERNAME% --password-stdin
+                        if errorlevel 1 exit /b 1
 
                         docker push %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER%
+                        if errorlevel 1 exit /b 1
                     '''
                 }
             }
@@ -46,6 +55,14 @@ pipeline {
     post {
         always {
             bat 'docker logout || exit /b 0'
+        }
+
+        success {
+            echo 'CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline failed. Check the console output.'
         }
     }
 }
