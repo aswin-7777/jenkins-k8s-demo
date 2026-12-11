@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_USER = 'aswin7777'
+        DOCKER_USER = 'aswin77777'
         IMAGE_NAME = 'jenkins-k8s-demo'
     }
 
